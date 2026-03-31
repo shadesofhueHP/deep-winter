@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Winter</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+margin:0;
+background:#f5f2f1;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:8px 16px 16px;
+}
+
+.header{
+text-align:center;
+margin-bottom:8px;
+}
+
+.logo{
+display:block;
+max-width:220px;
+margin:0 auto 6px;
+}
+
+.header h1{
+font-family:Georgia,serif;
+font-weight:500;
+margin:0;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+}
+
+.section-title{
+grid-column:1/-1;
+font-size:12px;
+letter-spacing:.15em;
+color:#6d7280;
+margin-top:14px;
+}
+
+.tile{
+aspect-ratio:1;
+border-radius:20px;
+cursor:pointer;
+}
+
+.lightbox{
+position:fixed;
+inset:0;
+display:none;
+z-index:999;
+}
+
+.lightbox.show{
+display:block;
+}
+
+.lightbox-color{
+position:absolute;
+inset:0;
+}
+
+.close-btn{
+position:absolute;
+top:32px;
+right:32px;
+width:36px;
+height:36px;
+border-radius:50%;
+border:none;
+background:rgba(255,255,255,.22);
+color:white;
+font-size:22px;
+display:flex;
+align-items:center;
+justify-content:center;
+backdrop-filter:blur(6px);
+cursor:pointer;
+}
+
+.controls{
+position:absolute;
+top:32px;
+right:84px;
+display:flex;
+gap:8px;
+}
+
+.btn{
+width:36px;
+height:36px;
+border-radius:50%;
+border:none;
+background:rgba(255,255,255,.22);
+color:white;
+font-size:16px;
+display:flex;
+align-items:center;
+justify-content:center;
+backdrop-filter:blur(6px);
+cursor:pointer;
+}
+
+.swipe{
+position:absolute;
+bottom:18px;
+left:50%;
+transform:translateX(-50%);
+color:white;
+letter-spacing:.15em;
+font-size:12px;
+}
+
+@media (max-width:640px){
+.logo{max-width:180px;}
+.grid{gap:12px;}
+.tile{border-radius:18px;}
+
+.close-btn{
+top:28px;
+right:28px;
+}
+
+.controls{
+top:28px;
+right:76px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<img class="logo" src="logo.png" alt="Shades of Hue logo">
+<h1>Deep Winter</h1>
+<div>Tap color • Swipe to browse</div>
+</div>
+
+<div id="grid" class="grid"></div>
+
+</div>
+
+<div id="lightbox" class="lightbox">
+<div id="lightboxColor" class="lightbox-color"></div>
+
+<button id="close" class="close-btn">×</button>
+
+<div class="controls">
+<button id="prev" class="btn">←</button>
+<button id="next" class="btn">→</button>
+</div>
+
+<div class="swipe">SWIPE</div>
+</div>
+
+<script>
+
+const groups = [
+
+{
+title:"DEEP WINTER NEUTRALS",
+colors:[
+"#FFFFFF",
+"#E6E6E6",
+"#CFCFD4",
+"#8A8F97",
+"#555A63",
+"#2E3138",
+"#1C1C1F",
+"#000000"
+]
+},
+
+{
+title:"INK BLUES",
+colors:[
+"#0B1F3A",
+"#0E2A4F",
+"#103566",
+"#153E73",
+"#1A477F",
+"#1E4E8F"
+]
+},
+
+{
+title:"ROYAL + COBALT",
+colors:[
+"#1D3FA3",
+"#243DA8",
+"#2C43B5",
+"#3449C1",
+"#2A37A1",
+"#1F2A87"
+]
+},
+
+{
+title:"DEEP TEALS",
+colors:[
+"#0F3F46",
+"#0E4C52",
+"#0C5B61",
+"#0B6B71",
+"#0A777F",
+"#0C6269"
+]
+},
+
+{
+title:"FOREST GREENS",
+colors:[
+"#0C3B2E",
+"#0E4A33",
+"#0F5A38",
+"#12663D",
+"#0F4F34",
+"#1F6B4A"
+]
+},
+
+{
+title:"DEEP WINTER YELLOWS",
+colors:[
+"#E2D96B",
+"#D1C24A",
+"#C2B33C",
+"#B4A52E",
+"#A59427"
+]
+},
+
+{
+title:"MERLOT + BURGUNDY",
+colors:[
+"#4A0C1F",
+"#5B0F26",
+"#6B122E",
+"#7C1536",
+"#8C173D",
+"#701028"
+]
+},
+
+{
+title:"WINE + SANGRIA",
+colors:[
+"#7A0026",
+"#8E002D",
+"#A10034",
+"#B2003A",
+"#8A0030",
+"#6C0027"
+]
+},
+
+{
+title:"PLUM + BOYSENBERRY",
+colors:[
+"#3A0A3F",
+"#4A0D4E",
+"#5B105E",
+"#6A1470",
+"#5A0E63",
+"#46104E"
+]
+},
+
+{
+title:"MAGENTA + DEEP PINK",
+colors:[
+"#9B004C",
+"#AD0056",
+"#BF0060",
+"#D1006B",
+"#B3005C",
+"#94004C"
+]
+},
+
+{
+title:"DEEP REDS",
+colors:[
+"#7A0000",
+"#8F0000",
+"#A00000",
+"#B30000",
+"#910000",
+"#6B0000"
+]
+},
+
+{
+title:"DEEP PURPLES",
+colors:[
+"#2A083F",
+"#34104F",
+"#3E1761",
+"#482071",
+"#38145A",
+"#2C1048"
+]
+},
+
+{
+title:"NEAR BLACKS",
+colors:[
+"#1A1A1A",
+"#1C1C2E",
+"#1E1A2A",
+"#1B2233",
+"#1F1B28",
+"#1A2630"
+]
+}
+
+];
+
+const grid=document.getElementById("grid");
+const lightbox=document.getElementById("lightbox");
+const lightboxColor=document.getElementById("lightboxColor");
+
+let all=[];
+let index=0;
+let startX=0;
+
+groups.forEach(group=>{
+
+const title=document.createElement("div");
+title.className="section-title";
+title.textContent=group.title;
+grid.appendChild(title);
+
+group.colors.forEach(color=>{
+
+all.push(color);
+
+const tile=document.createElement("div");
+tile.className="tile";
+tile.style.background=color;
+
+tile.onclick=()=>{
+index=all.indexOf(color);
+open();
+};
+
+grid.appendChild(tile);
+
+});
+
+});
+
+function open(){
+lightbox.classList.add("show");
+render();
+}
+
+function render(){
+lightboxColor.style.background=all[index];
+}
+
+function next(){
+index=(index+1)%all.length;
+render();
+}
+
+function prev(){
+index=(index-1+all.length)%all.length;
+render();
+}
+
+document.getElementById("close").onclick=()=>lightbox.classList.remove("show");
+document.getElementById("next").onclick=next;
+document.getElementById("prev").onclick=prev;
+
+lightbox.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+});
+
+lightbox.addEventListener("touchend",e=>{
+let diff=e.changedTouches[0].clientX-startX;
+if(Math.abs(diff)<40)return;
+diff<0?next():prev();
+});
+
+</script>
+
+</body>
+</html>
